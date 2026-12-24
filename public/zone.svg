@@ -1,0 +1,5 @@
+<svg viewBox="0 0 600 310" xmlns="http://www.w3.org/2000/svg">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#124261"/></pattern></defs>
+<path fill="#061b35" d="M0 0h600v310H0z"/><path fill="url(#grid)" d="M0 0h600v310H0z"/>
+<g fill="#143f5a" stroke="#3fc8e6" stroke-width="2"><path d="M55 55h148v84H55zM55 161h148v91H55zM380 64h160v188H380z"/><path fill="#593c36" stroke="#f5a150" stroke-dasharray="8 4" d="M227 35h130v238H227z"/></g>
+<g font-family="sans-serif" font-size="20" fill="#d8f4ff" text-anchor="middle"><text x="130" y="104">A · 01</text><text x="130" y="215">A · 02</text><text x="460" y="165">B · 01</text><text x="292" y="164" fill="#ffc587">警戒区</text></g></svg>

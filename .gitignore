@@ -1,0 +1,16 @@
+node_modules/
+dist/
+unpackage/
+.env*
+!.env.example
+.DS_Store
+*.log
+.vscode/
+.idea/
+.hbuilderx/
+*.pmtj
+*.xlsx
+*.pem
+*.key
+project.private.config.json
+coverage/
