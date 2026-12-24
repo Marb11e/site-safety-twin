@@ -37,13 +37,21 @@
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460">
     <defs>
       <pattern id="grid" width="36" height="18" patternUnits="userSpaceOnUse">
-        <path d="M0 9L18 0 36 9 18 18Z" stroke="#125170" stroke-width=".65" fill="none" />
+        <path
+          d="M0 9L18 0 36 9 18 18Z"
+          stroke="#125170"
+          stroke-width=".65"
+          fill="none"
+        />
       </pattern>
       <g id="unit" stroke="#56dcff" stroke-linejoin="round">
         <path fill="#0a3d63" d="M0 0l128 64v88L0 88Z" />
         <path fill="#08798e" d="M128 64l40-20v88l-40 20Z" />
         <path fill="#167c9b" d="M0 0l40-20 128 64-40 20Z" />
-        <path fill="#051832" d="M10 16l48 24v62L10 78zM70 46l48 24v62L70 108z" />
+        <path
+          fill="#051832"
+          d="M10 16l48 24v62L10 78zM70 46l48 24v62L70 108z"
+        />
         <path stroke="#faad52" d="M10 62l48 24M70 92l48 24" />
       </g>
     </defs>
@@ -56,12 +64,16 @@
       d="M74 259L444 74 642 173 272 358Z"
     />
     <g id="tunnel"></g>
+    <g id="zones"></g>
     <g id="pin" transform="translate(376 160)">
       <circle r="22" fill="#ff8f4033" stroke="#ff9d53" />
       <circle r="8" fill="#ffb454" stroke="white" stroke-width="2" />
     </g>
   </svg>
-  <footer><span id="status">点击左侧告警定位人员</span><small>局部坐标 · 非实测模型</small></footer>
+  <footer>
+    <span id="status">点击左侧告警定位人员</span
+    ><small>局部坐标 · 非实测模型</small>
+  </footer>
   <script>
     for (let i = 7; i >= 0; i--) {
       const part = document.createElementNS('http://www.w3.org/2000/svg', 'use')
@@ -75,20 +87,64 @@
       const { type, payload: p } = e.data || {}
       if (type === 'TWIN_PING')
         parent.postMessage(
-          { source: 'bimbase-v66', type: 'TWIN_READY', payload: { initialized: true } },
+          {
+            source: 'bimbase-v66',
+            type: 'TWIN_READY',
+            payload: { initialized: true },
+          },
           location.origin,
         )
-      if (type !== 'FLY_TO_ALARM' || !p || ![p.x, p.y, p.z].every(Number.isFinite)) return
+      if (type === 'UPDATE_ZONE_CONFIG' && p?.zones) {
+        const zones = document.querySelector('#zones')
+        zones.replaceChildren()
+        document.querySelector('#pin').style.display = 'none'
+        for (const [id, c] of Object.entries(p.zones)) {
+          const coords = [c.X1, c.X2, c.Y1, c.Y2, c.Z1, c.Z2]
+          if (!coords.every(Number.isFinite)) continue
+          const x = ((c.X1 + c.X2) / 2 + 50) / 70
+          const z = ((c.Z1 + c.Z2) / 2 + 25) / 50
+          const label = document.createElementNS(
+            'http://www.w3.org/2000/svg',
+            'text',
+          )
+          label.setAttribute('x', 136 + 318 * x + 124 * z)
+          label.setAttribute('y', 202 - 159 * x + 62 * z - c.Y1 - c.Y2)
+          label.setAttribute('text-anchor', id === 'HIGH' ? 'end' : 'start')
+          label.setAttribute('fill', '#ffdb94')
+          label.setAttribute('stroke', '#061c32')
+          label.setAttribute('stroke-width', 3)
+          label.setAttribute('paint-order', 'stroke')
+          label.textContent = '● ' + id
+          zones.append(label)
+        }
+        document.querySelector('#status').textContent =
+          '区域中心 · ' + zones.childElementCount + ' 个标记'
+        return
+      }
+      if (
+        type !== 'FLY_TO_ALARM' ||
+        !p ||
+        ![p.x, p.y, p.z].every(Number.isFinite)
+      )
+        return
+      document.querySelector('#zones').replaceChildren()
+      document.querySelector('#pin').style.display = ''
       const x = Math.max(0, Math.min(1, (p.x + 50) / 70)),
         z = Math.max(0, Math.min(1, (p.z + 25) / 50))
       document
         .querySelector('#pin')
         .setAttribute(
           'transform',
-          'translate(' + (136 + 318 * x + 124 * z) + ' ' + (202 - 159 * x + 62 * z - 2 * p.y) + ')',
+          'translate(' +
+            (136 + 318 * x + 124 * z) +
+            ' ' +
+            (202 - 159 * x + 62 * z - 2 * p.y) +
+            ')',
         )
       document.querySelector('#status').textContent =
-        p.workerId + '  ·  XYZ  ' + [p.x, p.y, p.z].map((v) => v.toFixed(1)).join(' / ')
+        p.workerId +
+        '  ·  XYZ  ' +
+        [p.x, p.y, p.z].map((v) => v.toFixed(1)).join(' / ')
     })
   </script>
 </html>

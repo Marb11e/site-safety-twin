@@ -176,7 +176,7 @@
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="AI抓拍" width="90" align="center">
+            <el-table-column label="区域示意" width="90" align="center">
               <template #default="{ row }">
                 <div class="capture-wrap" @click.stop="previewImage(row)">
                   <el-image
@@ -342,7 +342,7 @@
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="AI抓拍" width="90" align="center">
+            <el-table-column label="区域示意" width="90" align="center">
               <template #default="{ row }">
                 <div class="capture-wrap" @click.stop="previewImage(row)">
                   <el-image
@@ -497,7 +497,7 @@ const previewImage = (row) => {
   if (row.image) {
     const w = window.open('', '_blank', 'width=960,height=720')
     if (w) {
-      w.document.write(`<title>AI抓拍 - ${row.name}</title><body style="margin:0;background:#020817;display:flex;align-items:center;justify-content:center;height:100vh;"><img src="${row.image}" style="max-width:95vw;max-height:95vh;border-radius:8px;box-shadow:0 0 40px rgba(0,240,255,0.25);border:1px solid rgba(0,240,255,0.3);"/></body>`)
+      w.document.write(`<title>区域示意 - ${row.name}</title><body style="margin:0;background:#020817;display:flex;align-items:center;justify-content:center;height:100vh;"><img src="${row.image}" style="max-width:95vw;max-height:95vh;border-radius:8px;box-shadow:0 0 40px rgba(0,240,255,0.25);border:1px solid rgba(0,240,255,0.3);"/></body>`)
     }
   }
 }

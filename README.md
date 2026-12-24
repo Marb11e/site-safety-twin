@@ -31,7 +31,7 @@ npm run build
 npm start
 ```
 
-打开本地地址，在左侧点击一条告警，观察橙色标记、人员编号和 XYZ 坐标。将鼠标移到屏幕下沿打开导航，也可在地址末尾使用 `#/logs`、`#/device` 和 `#/personnel`。建议桌面宽屏查看。
+打开本地地址，在左侧点击一条告警，观察橙色标记、人员编号和 XYZ 坐标。将鼠标移到屏幕下沿打开导航，也可在地址末尾使用 `#/logs`、`#/device` 和 `#/personnel`。进入 `#/project` 可修改区域边界并预览各区域的中心点。建议桌面宽屏查看。
 
 ## 关键设计取舍
 
@@ -41,7 +41,7 @@ npm start
 
 ## Demo 与报告
 
-[告警定位大屏](docs/dashboard.png) · [工程日志](docs/logs.png) · [设备台账](docs/device.png)
+[告警定位大屏](docs/dashboard.png) · [工程日志](docs/logs.png) · [设备台账](docs/device.png) · [区域中心标定](docs/zones.png)
 
 [设备绑定测试](test/personnel.test.js) · [处置与导出测试](test/logs.test.js) · [路由表](src/router/index.js)
 

@@ -16,7 +16,7 @@
       <div class="header-right">
         <div class="status-chip ok">
           <span class="dot"></span>
-          3D视窗已连接
+          离线示意 · 模拟数据
         </div>
         <div class="status-chip">
           当前工程：<b>{{ projectInfo.name }}</b>
@@ -226,7 +226,7 @@
                 <el-icon><DocumentChecked /></el-icon>保存标定参数
               </el-button>
               <el-button type="success" class="tech-btn success" @click="syncTo3D">
-                <el-icon><Promotion /></el-icon>同步至3D视窗
+                <el-icon><Promotion /></el-icon>预览全部区域
               </el-button>
               <el-button class="tech-btn" @click="resetCurrentZone">
                 <el-icon><RefreshRight /></el-icon>恢复默认
@@ -243,15 +243,15 @@
             <div class="card-title">
               <span class="title-bar success"></span>
               <span class="icon">🏗️</span>
-              三维空间标定实时预览
+              区域中心示意图
             </div>
             <div class="head-actions">
-              <span class="live-tag"><span class="blink"></span>LIVE</span>
+              <span class="live-tag"><span class="blink"></span>DEMO</span>
               <el-button size="small" class="tech-btn" @click="reloadPreview">
                 <el-icon><Refresh /></el-icon>刷新预览
               </el-button>
               <el-button size="small" class="tech-btn primary" @click="flyToCurrentZone">
-                <el-icon><Aim /></el-icon>飞到当前区
+                <el-icon><Aim /></el-icon>定位当前区
               </el-button>
             </div>
           </div>
@@ -263,9 +263,10 @@
             <iframe
               ref="previewIframeRef"
               :src="previewSrc"
+              @load="syncTo3D"
               class="preview-frame"
-              title="三维空间标定预览"
-              sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+              title="区域中心示意图"
+              sandbox="allow-same-origin allow-scripts"
             ></iframe>
           </div>
 
@@ -388,18 +389,18 @@ const lastSyncTime = ref('')
 const syncTo3D = () => {
   if (previewIframeRef.value && previewIframeRef.value.contentWindow) {
     try {
-      // 下发全量区域配置消息（自定义消息格式，model html 中已有 postMessage 监听）
+      // 仅向同源预览页面发送区域坐标。
       previewIframeRef.value.contentWindow.postMessage({
         type: 'UPDATE_ZONE_CONFIG',
         payload: { zones: JSON.parse(JSON.stringify(zoneConfigs)) }
-      }, '*')
+      }, window.location.origin)
     } catch (_) {}
   }
   const now = new Date()
   lastSyncTime.value = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`
   ElMessage({
     type: 'success',
-    message: '📡 4 个区域坐标已同步发送至 3D 视窗',
+    message: '📡 已发送区域坐标至本地示意图',
     grouping: true
   })
 }
@@ -414,10 +415,10 @@ const flyToCurrentZone = () => {
       previewIframeRef.value.contentWindow.postMessage({
         type: 'FLY_TO_ALARM',
         payload: { x: cx, y: cy, z: cz, workerId: 'SYSTEM' }
-      }, '*')
+      }, window.location.origin)
     } catch (_) {}
   }
-  ElMessage.info(`✈️ 视角飞行至 ${shortName(activeZone.value)} 中心 (${cx.toFixed(2)},${cy.toFixed(2)},${cz.toFixed(2)})`)
+  ElMessage.info(`已标记 ${shortName(activeZone.value)} 中心 (${cx.toFixed(2)},${cy.toFixed(2)},${cz.toFixed(2)})`)
 }
 
 const reloadPreview = () => {
@@ -435,8 +436,8 @@ onMounted(() => {
       lastSyncTime.value = '语音已更改'
     }
   })
-  // 初始同步一次到 iframe（延迟等待 iframe 加载）
-  setTimeout(syncTo3D, 2500)
+
+
 })
 </script>
 
